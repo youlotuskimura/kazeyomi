@@ -108,6 +108,9 @@ export async function searchGolfCourses(name: string): Promise<GolfCourse[]> {
     address: [c.prefecture, c.city].filter(Boolean).join(' '),
   }))
 
+  // 静的リストにヒットしたら即返す（OSMを待たずに確実に表示）
+  if (staticResults.length > 0) return staticResults
+
   const [osmResult, geoResult] = await Promise.allSettled([
     searchByOSM(name),
     searchByGeocode(name),
@@ -117,7 +120,6 @@ export async function searchGolfCourses(name: string): Promise<GolfCourse[]> {
   const geoCourses = geoResult.status === 'fulfilled' ? geoResult.value : []
 
   if (osmCourses.length > 0) return osmCourses
-  if (staticResults.length > 0) return staticResults
   return geoCourses
 }
 
